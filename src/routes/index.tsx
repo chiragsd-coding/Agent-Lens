@@ -302,8 +302,8 @@ function Home() {
             the record-keeping floor the EU AI Act sets for high-risk systems, and it is roadmap — not a
             certification. We describe the product as{" "}
             <strong className="text-slate-300">designed for the AI Act&apos;s record-keeping requirements</strong>,
-            not &ldquo;AI Act compliant&rdquo;: the Art. 12/19 obligations apply only to high-risk systems and
-            phase in from 2 December 2027 (Annex III) and 2 August 2028 (Annex I).
+            not as a compliance certification: the Art. 12/19 obligations apply only to high-risk systems
+            and phase in from 2 December 2027 (Annex III) and 2 August 2028 (Annex I).
           </p>
         </div>
         <div className="mt-5 grid gap-4 md:grid-cols-3">
