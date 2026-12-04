@@ -120,6 +120,9 @@ function SiteFooter() {
           <Link to="/pricing" className="hover:text-slate-200">
             Pricing
           </Link>
+          <Link to="/trust" className="hover:text-slate-200">
+            Trust
+          </Link>
         </nav>
       </div>
     </footer>

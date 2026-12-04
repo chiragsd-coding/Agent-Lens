@@ -353,6 +353,13 @@ function Home() {
               <li>We do not add you to a mailing list and there is nothing to unsubscribe from.</li>
               <li>Submissions are stored as a plain log entry on our own infrastructure.</li>
             </ul>
+            <p className="mt-4 text-sm text-slate-400">
+              <Link to="/trust" className="text-brand-400 underline">
+                What we do with your details
+              </Link>{" "}
+              — what the form collects, how long we keep it, and what security we do and do not have
+              yet.
+            </p>
             <p className="mt-5 rounded-lg border border-ink-700 bg-ink-950/60 p-3 text-sm text-slate-400">
               <strong className="text-slate-300">Pricing is a target, not a published price.</strong>{" "}
               The tiers we are aiming at — $500 a month for a single-workflow pilot up to $8,000+ a
