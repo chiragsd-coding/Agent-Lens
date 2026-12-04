@@ -354,9 +354,14 @@ function Home() {
               <li>Submissions are stored as a plain log entry on our own infrastructure.</li>
             </ul>
             <p className="mt-5 rounded-lg border border-ink-700 bg-ink-950/60 p-3 text-sm text-slate-400">
-              <strong className="text-slate-300">Pricing is a target, not a published price.</strong> We
-              are aiming at $500–20,000 per month depending on deployment scope and trace volume, and we
-              quote per deployment once we understand what you need to govern.
+              <strong className="text-slate-300">Pricing is a target, not a published price.</strong>{" "}
+              The tiers we are aiming at — $500 a month for a single-workflow pilot up to $8,000+ a
+              month for a regulated enterprise scope — are set out on the{" "}
+              <Link to="/pricing" className="text-brand-400 underline">
+                pricing page
+              </Link>
+              , labelled as target pricing because the product is still being built. The form on this
+              page is the only way to start a pilot.
             </p>
           </div>
           <div className="card">

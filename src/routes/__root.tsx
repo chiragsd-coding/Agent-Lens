@@ -79,6 +79,13 @@ function SiteHeader() {
           >
             Live demo
           </Link>
+          <Link
+            to="/pricing"
+            className="hidden shrink-0 rounded px-1 py-1.5 whitespace-nowrap text-slate-300 hover:bg-ink-800 hover:text-slate-100 min-[380px]:inline-block sm:px-2.5"
+            activeProps={{ className: "text-slate-100" }}
+          >
+            Pricing
+          </Link>
           <a
             href="/#demo-request"
             className="shrink-0 rounded-lg bg-brand-500 px-1.5 py-1.5 font-medium whitespace-nowrap text-ink-950 hover:bg-brand-400 sm:px-3"
@@ -109,6 +116,9 @@ function SiteFooter() {
           </Link>
           <Link to="/demo" className="hover:text-slate-200">
             Live demo
+          </Link>
+          <Link to="/pricing" className="hover:text-slate-200">
+            Pricing
           </Link>
         </nav>
       </div>
