@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
@@ -84,7 +85,67 @@ const PILOT_STEPS = [
   },
 ];
 
+interface PaymentStatus {
+  provider: string | null;
+  configured: boolean;
+  missing: string[];
+}
+
+/**
+ * Live payment state, read from the server.
+ *
+ * The page renders the not-configured state until the server says otherwise, so
+ * a page load never shows a buy button that cannot work. `/api/checkout` is the
+ * only thing that creates a payment, and it refuses with 503 when unconfigured.
+ */
+function usePaymentStatus(): { status: PaymentStatus | null } {
+  const [status, setStatus] = useState<PaymentStatus | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/payments/status", { headers: { accept: "application/json" } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: PaymentStatus | null) => {
+        if (alive && data && typeof data.configured === "boolean") setStatus(data);
+      })
+      .catch(() => {
+        // Leave the honest default in place: no status, no buy button.
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return { status };
+}
+
 function Pricing() {
+  const { status } = usePaymentStatus();
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function startCheckout() {
+    setStarting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tier: "pilot" }),
+      });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (res.ok && data.url) {
+        window.location.assign(data.url);
+        return;
+      }
+      setError(data.error ?? "Checkout is not available right now. Nothing was charged.");
+    } catch {
+      setError("Checkout is not available right now. Nothing was charged.");
+    } finally {
+      setStarting(false);
+    }
+  }
+
   return (
     <main id="main" tabIndex={-1} className="outline-none">
       <section className="mx-auto max-w-[1500px] px-4 pt-16 pb-6 sm:px-6 sm:pt-20">
@@ -102,9 +163,9 @@ function Pricing() {
         </div>
         <p className="mt-4 max-w-3xl text-slate-400">
           The figures below are what we intend to charge. They are not a published price list and
-          nothing can be bought from this page: there is no checkout, no card form and no plan to
-          subscribe to. A pilot starts with a conversation about one agent workflow, and is then
-          scoped and agreed in writing.
+          nothing can be bought from this page: no payment gateway is connected yet, so there is no
+          buy button and no card form anywhere on this site. A pilot starts with a conversation
+          about one agent workflow, and is then scoped and agreed in writing.
         </p>
       </section>
 
@@ -206,19 +267,59 @@ function Pricing() {
 
           <div className="mt-10 rounded-xl border border-ink-700 bg-ink-900/70 p-6">
             <h2 className="text-xl font-semibold">To start a pilot</h2>
-            <p className="mt-2 text-sm text-slate-400">
-              The demo-request form is the only way to buy. Tell us the agent workflow you want
-              reviewed and who would read the findings. There is no self-serve signup, no trial that
-              charges at the end, and no card details are taken anywhere on this site.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Link to="/" hash="demo-request" className="btn-primary px-5 py-3 text-base">
-                Request a demo
-              </Link>
-              <Link to="/demo" className="btn-ghost px-5 py-3 text-base">
-                See the sample-data demo
-              </Link>
-            </div>
+            {status?.configured ? (
+              <>
+                <p className="mt-2 text-sm text-slate-400">
+                  Online payment is available through {status.provider}. The button below creates a
+                  hosted checkout for the pilot tier at its target price of $500 per month. Card
+                  details are entered on the payment provider's own page and never reach this
+                  server, so we never see or store them.
+                </p>
+                <p className="mt-2 text-sm text-slate-400">
+                  The written scope still comes first: paying does not by itself start a pilot, and
+                  nothing is processed until the scope and the data processing agreement are agreed
+                  in writing.
+                </p>
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={startCheckout}
+                    disabled={starting}
+                    className="btn-primary px-5 py-3 text-base disabled:opacity-60"
+                  >
+                    {starting ? "Opening checkout…" : "Pay the pilot target price — $500/month"}
+                  </button>
+                  <Link to="/" hash="demo-request" className="btn-ghost px-5 py-3 text-base">
+                    Or request a demo first
+                  </Link>
+                </div>
+                {error && (
+                  <p role="alert" className="mt-3 text-sm text-amber-300">
+                    {error}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-200">
+                  Payments are not configured yet — a pilot is agreed in writing.
+                </p>
+                <p className="mt-3 text-sm text-slate-400">
+                  There is no buy button on this page and no card form anywhere on this site,
+                  because no payment gateway is connected. A pilot starts with the demo-request
+                  form: tell us the agent workflow you want reviewed and who would read the
+                  findings, and the scope and payment are agreed in writing.
+                </p>
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <Link to="/" hash="demo-request" className="btn-primary px-5 py-3 text-base">
+                    Request a demo
+                  </Link>
+                  <Link to="/demo" className="btn-ghost px-5 py-3 text-base">
+                    See the sample-data demo
+                  </Link>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </section>

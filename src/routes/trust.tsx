@@ -271,6 +271,23 @@ function Trust() {
             pilot is scoped in writing first, so you know exactly which workflow is in scope and what
             is explicitly not. Until that has happened, the two lists above are the accurate state.
           </p>
+
+          <h3 className="mt-8 text-lg font-semibold">Payments, if a pilot is paid online</h3>
+          <p>
+            Payment configuration is per gateway, chosen by us and set as server environment
+            variables. One of Stripe, PayPal, Razorpay or Square is selected in configuration, and
+            only that gateway's variables are read — the selection is not hard-coded in the page you
+            are reading, and no gateway key is ever sent to your browser.
+          </p>
+          <Bullets
+            items={[
+              "No card data touches our servers. If a pilot is paid online, the button redirects you to the gateway's own hosted checkout page, where the card details are entered and handled. We only ever receive the gateway's confirmation that a payment happened.",
+              "We do not claim PCI compliance. We are not a payment processor, we do not store, process or transmit card numbers, and a hosted redirect keeps card data with the gateway.",
+              "The gateway we use is an additional subprocessor for payment data. Which one is selected, and which configuration variables are present, is visible only to the operator of this site, never publicly.",
+              "Webhook notifications from the gateway are accepted only if their signature verifies against the shared secret; unverified ones are rejected and discarded. Verified ones are recorded as a small non-sensitive summary — event type, amount, currency and gateway event id — with no card data and no raw payload.",
+              "Today no gateway is configured, so there is no buy button and no card form on this site. A pilot is agreed in writing.",
+            ]}
+          />
         </Section>
 
         <Section id="terms" eyebrow="6. Terms" title="Terms of use for this website">
