@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --color-ink-950: #05080f;
+  --color-ink-900: #0a1018;
+  --color-ink-850: #0f1622;
+  --color-ink-800: #141d2b;
+  --color-ink-700: #1d2939;
+  --color-ink-600: #2b3a4f;
+  --color-ink-500: #3d4d64;
+  --color-ink-400: #64748b;
+
+  --color-brand-400: #38bdf8;
+  --color-brand-500: #0ea5e9;
+  --color-brand-600: #0284c7;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-ink-950 font-sans text-[15px] leading-relaxed text-slate-300 antialiased;
+    background-image:
+      radial-gradient(60rem 40rem at 50% -10rem, rgba(56, 189, 248, 0.08), transparent 70%),
+      radial-gradient(40rem 30rem at 100% 0, rgba(139, 92, 246, 0.06), transparent 70%);
+    background-repeat: no-repeat;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-slate-100;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: rgba(56, 189, 248, 0.28);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-400);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-ink-950);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-ink-700);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-ink-600);
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-ink-700 bg-ink-900/70 p-5;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-ink-600 bg-ink-950 px-3 py-2 text-sm text-slate-100 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none;
+  }
+  /* Selects: the native control renders light-on-light against the dark theme,
+     so drop the platform control and draw our own chevron. */
+  .field-select {
+    @apply w-full appearance-none rounded-lg border border-ink-600 bg-ink-950 py-2 pr-9 pl-3 text-sm text-slate-100 focus:border-brand-500 focus:outline-none;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 1rem 1rem;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-slate-400 uppercase;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-ink-950 transition hover:bg-brand-400 disabled:opacity-60;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-ink-600 bg-ink-900/60 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-ink-500 hover:bg-ink-800 disabled:opacity-40;
+  }
+
+  .mono {
+    @apply font-mono text-[12px] leading-5;
+  }
+}
