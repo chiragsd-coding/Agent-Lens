@@ -86,6 +86,13 @@ function SiteHeader() {
           >
             Pricing
           </Link>
+          <Link
+            to="/ingest"
+            className="hidden shrink-0 rounded px-1 py-1.5 whitespace-nowrap text-slate-300 hover:bg-ink-800 hover:text-slate-100 min-[420px]:inline-block sm:px-2.5"
+            activeProps={{ className: "text-slate-100" }}
+          >
+            Ingest
+          </Link>
           <a
             href="/#demo-request"
             className="shrink-0 rounded-lg bg-brand-500 px-1.5 py-1.5 font-medium whitespace-nowrap text-ink-950 hover:bg-brand-400 sm:px-3"
@@ -107,8 +114,9 @@ function SiteFooter() {
           <span className="text-slate-300">AgentLens</span>
         </div>
         <p className="max-w-xl">
-          Preview build. All traces on this site are synthetic sample data. AgentLens holds no
-          certifications or compliance attestations, and this site names no customers.
+          Preview build. The traces in the demo are synthetic sample data; a pilot can send its own agent
+          runs through the ingestion API. AgentLens holds no certifications or compliance attestations,
+          and this site names no customers.
         </p>
         <nav aria-label="Footer" className="flex gap-4">
           <Link to="/" className="hover:text-slate-200">
@@ -119,6 +127,9 @@ function SiteFooter() {
           </Link>
           <Link to="/pricing" className="hover:text-slate-200">
             Pricing
+          </Link>
+          <Link to="/ingest" className="hover:text-slate-200">
+            Ingest
           </Link>
           <Link to="/trust" className="hover:text-slate-200">
             Trust

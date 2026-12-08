@@ -31,7 +31,7 @@ const TIERS: Tier[] = [
     who: "For a team testing whether the idea fits.",
     covers: [
       "One agent workflow.",
-      "Sample traces, or traces you supply, imported manually.",
+      "Runs sent to the pilot ingestion API, or traces you supply and we import.",
       "Governance review of that one workflow.",
       "Written findings at the end.",
     ],
@@ -152,8 +152,13 @@ function Pricing() {
         </div>
         <p className="mt-5 max-w-3xl text-sm text-slate-500">
           Prices are per month and exclude taxes. They cover governance review work on the scope
-          described — they do not buy an ingestion integration, SSO or a certification, because
-          none of those exist yet.
+          described — they do not buy an SSO integration or a certification, because neither exists yet.
+          The ingestion endpoint is included in a pilot: one HTTP endpoint and a key we issue by hand,
+          documented at{" "}
+          <Link to="/ingest" className="text-brand-400 underline">
+            /ingest
+          </Link>
+          . There is no self-serve signup and no per-customer isolation.
         </p>
       </section>
 
