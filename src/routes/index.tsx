@@ -90,8 +90,12 @@ const CAPABILITIES: Capability[] = [
   },
 ];
 
-const DEPLOYMENT: { item: string; status: "demo" | "roadmap" | "none" }[] = [
+const DEPLOYMENT: { item: string; status: "demo" | "live" | "roadmap" | "none" }[] = [
   { item: "Trace dashboard, data model and sample-data demo", status: "demo" },
+  {
+    item: "HTTP ingestion endpoint (POST /api/ingest/run) — pilot, one key issued by hand",
+    status: "live",
+  },
   { item: "Ingestion SDKs for common agent frameworks", status: "roadmap" },
   { item: "Managed deployment in a region you choose", status: "roadmap" },
   { item: "Self-hosted inside your own VPC or on-premises", status: "roadmap" },
@@ -103,6 +107,7 @@ const DEPLOYMENT: { item: string; status: "demo" | "roadmap" | "none" }[] = [
 
 const STATUS_LABEL = {
   demo: { text: "In this demo", className: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" },
+  live: { text: "Live — pilot only", className: "border-brand-500/40 bg-brand-500/10 text-brand-400" },
   roadmap: { text: "Roadmap — not built", className: "border-ink-600 bg-ink-800/60 text-slate-400" },
   none: { text: "Not held", className: "border-rose-500/40 bg-rose-500/10 text-rose-300" },
 } as const;
@@ -138,7 +143,7 @@ function Home() {
         <div className="max-w-3xl">
           <p className="inline-flex items-center gap-2 rounded-full border border-ink-700 bg-ink-900/70 px-3 py-1 text-xs text-slate-400">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
-            Preview build — sample-data demo, no live agent connected
+            Preview build — sample-data demo; pilot ingestion by hand-issued key
           </p>
           <h1 className="mt-5 text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">
             Every prompt, tool call and decision your AI agents make — recorded, costed and checked.
@@ -147,9 +152,14 @@ function Home() {
             AgentLens is being built as an observability and governance layer for enterprise AI agents.
             The design captures the full trace of an agent run, prices it, flags the moments a compliance
             or security reviewer cares about — personal data in a prompt, a call to an unexpected domain,
-            a claim that contradicts its own evidence — and lets you replay the run step by step. This
-            preview is not connected to a live agent: every trace you can open in the demo is fabricated
-            sample data.
+            a claim that contradicts its own evidence — and lets you replay the run step by step. The demo
+            on this site is not connected to a live agent: every trace in it is fabricated sample data. A
+            pilot can send us its own runs through the{" "}
+            <Link to="/ingest" className="text-brand-400 underline">
+              ingestion API
+            </Link>
+            , which is real but key-issued by hand — not self-serve, and no anomaly checks run on those
+            traces yet.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link to="/demo" className="btn-primary px-5 py-3 text-base">
@@ -162,7 +172,7 @@ function Home() {
           <p className="mt-4 text-sm text-slate-500">
             The demo is clickable end to end and needs no signup. It is seeded with fabricated traces for
             sectors like insurance, banking, healthcare and government — clearly labelled as sample data,
-            because nothing here is captured from a live system.
+            because nothing in it is captured from a live system.
           </p>
         </div>
       </section>
@@ -171,7 +181,7 @@ function Home() {
       <Section
         eyebrow="The product"
         title="The six things AgentLens does"
-        intro="These describe the product we are building. Today only the dashboard in the demo exists, running on fabricated traces; the language below is what each capability does with real ones."
+        intro="These describe the product we are building. Today the dashboard in the demo exists and runs on fabricated traces, and a pilot can send its own runs to the HTTP ingestion endpoint — but no anomaly checks run over those yet. The language below is what each capability does with real traces."
       >
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {CAPABILITIES.map((c) => (
@@ -317,9 +327,10 @@ function Home() {
           <div className="card">
             <h3 className="text-sm font-semibold text-slate-200">What a real deployment would need</h3>
             <p className="mt-2 text-sm text-slate-400">
-              An ingestion path from your agent framework, a store for traces inside a boundary you
-              approve, and the retention and access rules your risk function signs off. That work is not
-              built yet.
+              The HTTP ingestion endpoint exists and a pilot can send its own runs to it today. What is
+              still missing is everything around it: a store for traces inside a boundary you approve,
+              per-customer isolation, and the retention and access rules your risk function signs off.
+              That work is not built yet.
             </p>
           </div>
           <div className="card">

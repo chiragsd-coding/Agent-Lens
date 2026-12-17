@@ -64,9 +64,14 @@ function DemoPage() {
       <section className="border-t border-ink-800 bg-ink-900/40">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 px-4 py-8 sm:px-6">
           <p className="max-w-2xl text-sm text-slate-400">
-            This dashboard is a front end over a bundled dataset. There is no ingestion pipeline, no
-            account and no tenant behind it yet — those are roadmap, and the deployment posture table on
-            the product page says so plainly.
+            This dashboard is a front end over a bundled dataset. There is no account and no tenant
+            behind it, and no anomaly checks run over ingested traces yet. Separately, a pilot can send
+            its own runs to the{" "}
+            <Link to="/ingest" className="text-brand-400 underline">
+              HTTP ingestion endpoint
+            </Link>{" "}
+            and they are read back in a private view — that path is real, but it is key-issued by hand
+            and nothing here is self-serve.
           </p>
           <a href="/#demo-request" className="btn-primary">
             Request a demo

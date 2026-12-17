@@ -188,6 +188,7 @@ function Trust() {
           <Bullets
             items={[
               "Demo requests: kept until the conversation ends, or 24 months after the last contact, whichever comes first — then deleted.",
+              "Ingested agent runs: kept until you ask us to delete them. There is no automatic expiry yet.",
               "Server logs, where they exist: kept for 30 days.",
             ]}
           />
@@ -234,7 +235,7 @@ function Trust() {
                   items={[
                     "TLS on every request to this site.",
                     "Demo requests stored on a single managed host, with access limited to the small team building the product.",
-                    "No customer data is ingested: there is no integration, no SDK and no account that could send us any.",
+                    "Pilot agent runs sent to the ingestion API are stored as JSON files on that same host, readable only by us and by anyone holding the run-view token. Not encrypted at rest by us. Deleted when you ask.",
                     "No production tenancy, because there are no production customers.",
                   ]}
                 />
@@ -252,7 +253,8 @@ function Trust() {
                     "No data-residency options.",
                     "No SSO and no role-based access control.",
                     "No tenant isolation.",
-                    "No ingestion SDK.",
+                    "No ingestion SDK — only the single HTTP endpoint, and a key we issue by hand.",
+                    "No encryption at rest for stored traces, and no retention automation.",
                   ]}
                 />
               </div>
@@ -262,6 +264,18 @@ function Trust() {
           <p className="mt-5 rounded-xl border border-brand-500/40 bg-brand-500/5 p-4 text-[15px] text-slate-200">
             A regulated buyer cannot deploy AgentLens today, and this page exists so you can see that
             clearly rather than discover it late.
+          </p>
+
+          <h3 className="mt-8 text-lg font-semibold">Ingested traces, if you send us any</h3>
+          <p>
+            The pilot ingestion API at <span className="mono">POST /api/ingest/run</span> is real, and a
+            pilot can send its own agent runs to it today. What happens to them is deliberately boring:
+            each run is written as a JSON file on our host, outside anything the web server serves;
+            access is by the API key we issue by hand, and the private view of them is opened with a
+            separate token. They are <strong className="text-slate-300">not encrypted at rest by us</strong>{" "}
+            and nothing is deleted automatically — ask us and we delete a run, or all of them. No
+            anomaly detection runs over an ingested trace yet, and there is no per-customer isolation:
+            one key, one workspace.
           </p>
 
           <h3 className="mt-8 text-lg font-semibold">If you become a customer</h3>

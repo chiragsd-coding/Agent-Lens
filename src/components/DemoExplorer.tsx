@@ -194,7 +194,9 @@ function StepBody({ step }: { step: Step }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="mono text-slate-100">{t.name}</span>
           <span className="mono break-all text-slate-400">{t.target}</span>
-          {t.allowlisted ? (
+          {t.allowlisted === undefined ? (
+            <Pill className="border-ink-600 bg-ink-800/60 text-slate-400">allowlist not checked</Pill>
+          ) : t.allowlisted ? (
             <Pill className="border-emerald-500/40 bg-emerald-500/10 text-emerald-300">
               allowlisted
             </Pill>
@@ -362,12 +364,16 @@ function RunListRow({
           <span>{runToolCalls(run)} tool calls</span>
           <span>{run.steps.length} steps</span>
         </div>
-        {run.flags.length > 0 && (
+        {run.flags.length > 0 ? (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <FlagPills flags={run.flags} />
             <span className="text-[10px] tracking-wide text-slate-500 uppercase">
               {run.flags.length} flag{run.flags.length === 1 ? "" : "s"}
             </span>
+          </div>
+        ) : (
+          <div className="mt-2 text-[10px] tracking-wide text-slate-500 uppercase">
+            {run.flagsComputed === false ? "no anomaly checks run" : "no flags"}
           </div>
         )}
       </button>
@@ -428,14 +434,25 @@ function CostPanel({ run, onFlagClick }: { run: Run; onFlagClick: (id: string) =
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Metric label="Tokens in" value={fmtTokens(tokens.in)} />
         <Metric label="Tokens out" value={fmtTokens(tokens.out)} />
-        <Metric label="Run baseline" value={fmtCost(run.baselineCostUsd)} hint="this agent, same job type" />
+        <Metric
+          label="Run baseline"
+          value={run.baselineCostUsd > 0 ? fmtCost(run.baselineCostUsd) : "—"}
+          hint={run.baselineCostUsd > 0 ? "this agent, same job type" : "not reported for this run"}
+        />
         <Metric
           label="vs baseline"
-          value={`${delta >= 0 ? "+" : ""}${delta.toFixed(0)}%`}
-          hint={delta > 100 ? "flagged as a cost spike" : "within normal range"}
+          value={run.baselineCostUsd > 0 ? `${delta >= 0 ? "+" : ""}${delta.toFixed(0)}%` : "—"}
+          hint={
+            run.baselineCostUsd > 0
+              ? delta > 100
+                ? "flagged as a cost spike"
+                : "within normal range"
+              : "no baseline to compare"
+          }
         />
       </div>
 
+      {byModel.length > 0 && (
       <div className="mt-4">
         <FieldLabel>By model</FieldLabel>
         {/* One row per model, stacked: the model id owns its own line so a long
@@ -460,7 +477,9 @@ function CostPanel({ run, onFlagClick }: { run: Run; onFlagClick: (id: string) =
           ))}
         </ul>
       </div>
+      )}
 
+      {run.steps.some((s) => stepCost(s) > 0) && (
       <div className="mt-4">
         <FieldLabel>By step</FieldLabel>
         <ul className="space-y-1.5">
@@ -487,7 +506,9 @@ function CostPanel({ run, onFlagClick }: { run: Run; onFlagClick: (id: string) =
             ))}
         </ul>
       </div>
+      )}
 
+      {run.flagsComputed !== false ? (
       <div className="mt-4 rounded-lg border border-ink-700 bg-ink-950/60 p-3">
         <FieldLabel>Assumed unit prices</FieldLabel>
         <table className="w-full text-left">
@@ -520,6 +541,13 @@ function CostPanel({ run, onFlagClick }: { run: Run; onFlagClick: (id: string) =
           from tokens x assumed price, so the figures above are reproducible rather than typed in.
         </p>
       </div>
+      ) : (
+        <p className="mt-4 rounded-lg border border-ink-700 bg-ink-950/60 p-3 text-[11px] leading-relaxed text-slate-500">
+          This run was ingested through the API, so the total above is the cost the sender reported.
+          Per-model and per-step breakdowns, and the assumed unit prices, apply to the built-in sample
+          data only — no unit prices are applied to an ingested run.
+        </p>
+      )}
 
       {run.flags.some((f) => f.type === "cost_spike") && (
         <button
@@ -554,10 +582,18 @@ function AnomalyPanel({
         >
           Anomalies
         </h2>
-        <span className="mono text-sm text-slate-400">{run.flags.length} detected</span>
+        <span className="mono text-sm text-slate-400">
+          {run.flagsComputed === false ? "not checked" : `${String(run.flags.length)} detected`}
+        </span>
       </div>
 
-      {run.flags.length === 0 ? (
+      {run.flagsComputed === false ? (
+        <p className="mt-3 text-sm text-slate-400">
+          No anomaly checks have been run over this ingested trace yet. What you see below is the trace
+          exactly as the sender submitted it — nothing has been scanned for personal data, off-allowlist
+          tool calls, contradictions or cost spikes.
+        </p>
+      ) : run.flags.length === 0 ? (
         <p className="mt-3 text-sm text-slate-400">
           Nothing flagged in this run. The checks still ran: prompt and completion content is scanned for
           personal data and secrets, every tool target is compared against the agent&apos;s declared egress
@@ -791,8 +827,16 @@ function ReplayPanel({ run }: { run: Run }) {
 
 // --- main explorer ---------------------------------------------------------
 
-export function DemoExplorer() {
-  const [selectedId, setSelectedId] = useState(RUNS[0]?.id ?? "");
+export function DemoExplorer({
+  runs: providedRuns,
+  emptyState,
+}: {
+  /** Defaults to the bundled sample runs; the private /runs view passes ingested ones. */
+  runs?: Run[];
+  emptyState?: ReactNode;
+} = {}) {
+  const source = providedRuns ?? RUNS;
+  const [selectedId, setSelectedId] = useState(source[0]?.id ?? "");
   const [tab, setTab] = useState<"timeline" | "replay">("timeline");
   const [flagTypes, setFlagTypes] = useState<FlagType[]>([]);
   const [statusFilter, setStatusFilter] = useState<"all" | RunStatus>("all");
@@ -803,7 +847,7 @@ export function DemoExplorer() {
 
   const filtered = useMemo(
     () =>
-      RUNS.filter((r) => {
+      source.filter((r) => {
         if (flagTypes.length > 0 && !r.flags.some((f) => flagTypes.includes(f.type))) return false;
         if (statusFilter !== "all" && r.status !== statusFilter) return false;
         const cost = runCost(r);
@@ -812,7 +856,7 @@ export function DemoExplorer() {
         if (costBand === "gt2" && cost <= 2) return false;
         return true;
       }),
-    [flagTypes, statusFilter, costBand],
+    [source, flagTypes, statusFilter, costBand],
   );
 
   const run = useMemo(
@@ -879,6 +923,10 @@ export function DemoExplorer() {
   };
 
   const activeFlagTypes: FlagType[] = ["pii", "external_call", "hallucination", "cost_spike"];
+
+  if (source.length === 0) {
+    return <div className="card text-sm text-slate-400">{emptyState ?? "No runs to show."}</div>;
+  }
 
   return (
     <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_340px]">
@@ -966,7 +1014,7 @@ export function DemoExplorer() {
             Recent runs
           </h2>
           <span className="mono text-slate-500">
-            {filtered.length} of {RUNS.length}
+            {filtered.length} of {source.length}
           </span>
         </div>
         <p className="mt-1 px-1 text-[11px] text-slate-500">

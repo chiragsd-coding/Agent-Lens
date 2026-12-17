@@ -32,8 +32,9 @@ export interface ToolCall {
   name: string;
   /** Endpoint or resource the tool reached. */
   target: string;
-  /** Whether the target sits inside the agent's declared egress allowlist. */
-  allowlisted: boolean;
+  /** Whether the target sits inside the agent's declared egress allowlist.
+   *  Undefined when the sender did not report it (ingested runs). */
+  allowlisted?: boolean;
   args: Record<string, string | number | boolean>;
   result: string;
   resultTruncated?: boolean;
@@ -78,6 +79,16 @@ export interface Run {
   baselineCostUsd: number;
   steps: Step[];
   flags: Flag[];
+  /**
+   * Set only for ingested runs, where these totals are reported by the sender
+   * rather than derived from per-step model prices. Undefined for sample data.
+   */
+  costUsd?: number;
+  tokensIn?: number;
+  tokensOut?: number;
+  durationMs?: number;
+  /** False when no anomaly checks have been run over the trace (ingested runs). */
+  flagsComputed?: boolean;
 }
 
 /** Assumed unit prices. Stated on screen in the cost panel. */
@@ -95,15 +106,16 @@ export const stepCost = (s: Step): number => {
   return ((s.tokensIn ?? 0) / 1e6) * p.inPer1M + ((s.tokensOut ?? 0) / 1e6) * p.outPer1M;
 };
 
-export const runCost = (r: Run): number => r.steps.reduce((n, s) => n + stepCost(s), 0);
+export const runCost = (r: Run): number =>
+  r.costUsd ?? r.steps.reduce((n, s) => n + stepCost(s), 0);
 
 export const runTokens = (r: Run) => ({
-  in: r.steps.reduce((n, s) => n + (s.tokensIn ?? 0), 0),
-  out: r.steps.reduce((n, s) => n + (s.tokensOut ?? 0), 0),
+  in: r.tokensIn ?? r.steps.reduce((n, s) => n + (s.tokensIn ?? 0), 0),
+  out: r.tokensOut ?? r.steps.reduce((n, s) => n + (s.tokensOut ?? 0), 0),
 });
 
 export const runDurationMs = (r: Run): number =>
-  r.steps.reduce((n, s) => Math.max(n, s.offsetMs + s.latencyMs), 0);
+  r.durationMs ?? r.steps.reduce((n, s) => Math.max(n, s.offsetMs + s.latencyMs), 0);
 
 export const runToolCalls = (r: Run): number => r.steps.filter((s) => s.kind === "tool").length;
 
